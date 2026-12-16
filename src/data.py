@@ -1,10 +1,9 @@
-"""Data.
+"""Data: a synthetic generator (default) and a loader hook for the real Spotify skip data.
 
-Tracks: real Spotify tracks (titles, artists, audio features) from a public dataset, see real_tracks.py.
-        If the download fails, a fully synthetic catalog is generated instead.
-Plays:  SIMULATED listening sessions with a hidden skip rule (true_skip_prob). Real skip logs come only
-        from the Spotify Sequential Skip Prediction Challenge (AIcrowd), which is too large to use here.
-To use real skip data, save data/tracks.csv and data/plays.csv with the columns described in the README.
+The synthetic generator exists so the whole pipeline and the website run end to end
+without the huge AIcrowd download. It is NOT the real dataset. To use real data, build
+two DataFrames with the same columns (see README) and save them to data/tracks.csv and
+data/plays.csv.
 """
 import numpy as np
 import pandas as pd
@@ -35,9 +34,9 @@ def make_tracks(n_tracks=4000, seed=0) -> pd.DataFrame:
     df = pd.DataFrame(core, columns=AUDIO)
     df["tempo"] = 60 + 130 * df["tempo"]
     df["loudness"] = -30 + 30 * df["loudness"]
-    df["liveness"] = rng.beta(1.5, 6, n_tracks)
-    df["duration_min"] = np.clip(rng.normal(3.6, 0.8, n_tracks), 1.5, 8)
-    df["mode"] = rng.integers(0, 2, n_tracks).astype(float)
+    ac = ac_centers[genre] + rng.normal(0, 0.45, size=(n_tracks, 8))
+    for i, col in enumerate(ACOUSTIC):
+        df[col] = ac[:, i]
     df["release_year"] = np.clip(year_c[genre] + rng.normal(0, 6, n_tracks), 1960, 2026).round()
     df["popularity"] = rng.beta(2, 3, n_tracks)
     df["genre_id"] = genre                      # synthetic ground truth, never used as a model feature
@@ -95,15 +94,6 @@ def load_or_make(data_dir="data"):
     if os.path.exists(tp) and os.path.exists(pp):
         return pd.read_csv(tp), pd.read_csv(pp)
     os.makedirs(data_dir, exist_ok=True)
-    if os.path.exists(tp):
-        tracks = pd.read_csv(tp)                      # real tracks already prepared
-    else:
-        try:
-            from .real_tracks import make_real_tracks
-            tracks = make_real_tracks(data_dir)       # real Spotify tracks (public dataset)
-        except Exception as e:                        # no network: fall back to fully synthetic tracks
-            print("Could not load real tracks, using synthetic ones:", e)
-            tracks = make_tracks()
-    plays = make_plays(tracks)
+    tracks = make_tracks(); plays = make_plays(tracks)
     tracks.to_csv(tp, index=False); plays.to_csv(pp, index=False)
     return tracks, plays

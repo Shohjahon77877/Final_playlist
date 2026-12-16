@@ -51,7 +51,7 @@ class TrackSpace:
             self.cluster_desc[c] = ", ".join(LABELS[f] if v > 0 else NEG[f] for f, v in dev.items())
         self.sizes = np.bincount(self.cluster, minlength=self.k).tolist()
         if "genre_id" in tracks:   # sanity check on synthetic data only
-            self.ari_vs_genre = float(adjusted_rand_score(tracks.genre_id, self.cluster))
+            self.ari_vs_synthetic_genre = float(adjusted_rand_score(tracks.genre_id, self.cluster))
 
     def cos_dist(self, a, b):
         return 1 - np.sum(self.vec[a] * self.vec[b], axis=-1)

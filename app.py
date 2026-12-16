@@ -30,13 +30,13 @@ CTX_LABEL = {"editorial_playlist": "Curated playlist", "user_collection": "My ow
 st.title("🎧 Skip-Proof Playlist")
 st.caption("Predicts how likely you are to skip each song, finds similar songs with vectors, k-means clusters and kNN, "
            "then plans the order with beam search.")
-st.info("Songs, artists and audio features are **real** (public Spotify dataset). Listening sessions and skips are "
-        "**simulated**, so the numbers show that the pipeline works, not how it performs on real listeners. "
-        "The app recommends and orders songs from this catalog; it does not play music.")
+if "ari_vs_synthetic_genre" in metrics:
+    st.info("Demo mode: the models are trained on **synthetic** listening data that mimics the Spotify skip dataset. "
+            "Numbers show that the pipeline works, not how it performs on real users. See the README to use real data.")
 
 with st.sidebar:
     st.header("Your session")
-    q = st.text_input("Search for a seed song or artist", "love")
+    q = st.text_input("Search for a seed song", "Chill")
     matches = tracks[tracks.name.str.contains(q, case=False, regex=False)].head(200) if q else tracks.head(200)
     if matches.empty:
         st.warning("No song matches. Showing the first songs instead.")
@@ -78,7 +78,6 @@ with tab1:
         out = pd.DataFrame({
             "#": range(1, len(path) + 1), "Song": t.name.values,
             "Keep chance": ["seed" if i == 0 else f"{100 * (1 - probs[i]):.0f}%" for i in range(len(path))],
-            "Genre": t.subgenre.values if "subgenre" in t else "",
             "Sounds like": [space.cluster_desc[c] for c in space.cluster[path]],
             "Cluster": space.cluster[path],
             "Tempo": t.tempo.round().astype(int).values, "Energy": t.energy.round(2).values})
@@ -101,7 +100,7 @@ with tab2:
         "model_keep": "Kept (model)", "true_keep": "Kept (simulator)", "clusters": "Clusters", "step_dist": "Step distance"})
     st.dataframe(pe.style.format("{:.2f}"), width="stretch")
     st.caption("Out of 9 songs after the seed. Variety costs some keep chance: the full method trades a few kept songs "
-               "for more clusters. On real skip logs, use the replay test and a blind user test instead of the simulator.")
+               "for more clusters. Replace the simulator with the replay test and a blind user test on real data.")
 
 with tab3:
     st.markdown("""

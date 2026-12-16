@@ -1,0 +1,80 @@
+{
+  "n_tracks": 8000,
+  "n_plays": 209324,
+  "skip_rate": 0.5253243775200168,
+  "best_model": "Logistic regression",
+  "skip_model": {
+    "Baseline: most common outcome": {
+      "auc": 0.5,
+      "logloss": 0.69193995781662
+    },
+    "Baseline: skip rate by position": {
+      "auc": 0.5938253307013979,
+      "logloss": 0.6665092623265904
+    },
+    "Logistic regression": {
+      "auc": 0.7116851697308415,
+      "logloss": 0.6179862647804977
+    },
+    "Gradient boosting": {
+      "auc": 0.7108736650391183,
+      "logloss": 0.6188036169863094
+    }
+  },
+  "k": 10,
+  "silhouette_by_k": {
+    "6": 0.159766947014204,
+    "8": 0.16259020188151838,
+    "10": 0.16444332377603432,
+    "12": 0.16251893850740223,
+    "14": 0.15420299491559003,
+    "16": 0.15583919247911812,
+    "18": 0.14802562061201288
+  },
+  "cluster_sizes": [
+    866,
+    666,
+    872,
+    860,
+    960,
+    623,
+    644,
+    746,
+    721,
+    1042
+  ],
+  "playlist_eval": {
+    "Shuffle": {
+      "model_keep": 3.255787497040281,
+      "true_keep": 3.2467954889499766,
+      "clusters": 6.36,
+      "step_dist": 1.0069902036557319
+    },
+    "Most popular": {
+      "model_keep": 3.7780217961390843,
+      "true_keep": 3.796851495703338,
+      "clusters": 5.49,
+      "step_dist": 0.6574489467218021
+    },
+    "Search, random candidates": {
+      "model_keep": 4.878194361389081,
+      "true_keep": 4.85936350714822,
+      "clusters": 5.98,
+      "step_dist": 0.36805347207681616
+    },
+    "Search + kNN (no variety rule)": {
+      "model_keep": 5.667290618331492,
+      "true_keep": 5.732209844551535,
+      "clusters": 1.74,
+      "step_dist": 0.04482606169461432
+    },
+    "Full: kNN + clusters + skip model": {
+      "model_keep": 5.268551456780982,
+      "true_keep": 5.302875870810749,
+      "clusters": 5.15,
+      "step_dist": 0.12443364154563338
+    }
+  },
+  "seconds": 10.5,
+  "ari_vs_genre": 0.04870331134453927
+}

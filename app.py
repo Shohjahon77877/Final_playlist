@@ -4,6 +4,7 @@ import joblib
 import numpy as np
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 from src.config import CONTEXTS
 from src.data import load_or_make
 from src.search import beam_search, shuffle_playlist
@@ -30,13 +31,13 @@ CTX_LABEL = {"editorial_playlist": "Curated playlist", "user_collection": "My ow
 st.title("🎧 Skip-Proof Playlist")
 st.caption("Predicts how likely you are to skip each song, finds similar songs with vectors, k-means clusters and kNN, "
            "then plans the order with beam search.")
-if "ari_vs_synthetic_genre" in metrics:
-    st.info("Demo mode: the models are trained on **synthetic** listening data that mimics the Spotify skip dataset. "
-            "Numbers show that the pipeline works, not how it performs on real users. See the README to use real data.")
+st.info("Songs, artists and audio features are **real** (public Spotify dataset). Listening sessions and skips are "
+        "**simulated**, so the numbers show that the pipeline works, not how it performs on real listeners. "
+        "The app recommends and orders songs from this catalog; it does not play music.")
 
 with st.sidebar:
     st.header("Your session")
-    q = st.text_input("Search for a seed song", "Chill")
+    q = st.text_input("Search for a seed song or artist", "love")
     matches = tracks[tracks.name.str.contains(q, case=False, regex=False)].head(200) if q else tracks.head(200)
     if matches.empty:
         st.warning("No song matches. Showing the first songs instead.")
@@ -78,10 +79,27 @@ with tab1:
         out = pd.DataFrame({
             "#": range(1, len(path) + 1), "Song": t.name.values,
             "Keep chance": ["seed" if i == 0 else f"{100 * (1 - probs[i]):.0f}%" for i in range(len(path))],
+            "Genre": t.subgenre.values if "subgenre" in t else "",
             "Sounds like": [space.cluster_desc[c] for c in space.cluster[path]],
             "Cluster": space.cluster[path],
             "Tempo": t.tempo.round().astype(int).values, "Energy": t.energy.round(2).values})
-        st.dataframe(out, hide_index=True, width="stretch")
+        has_audio = "spotify_id" in t
+        if has_audio:
+            out["Listen"] = ["https://open.spotify.com/track/" + s for s in t.spotify_id]
+        st.dataframe(out, hide_index=True, width="stretch",
+                     column_config={"Listen": st.column_config.LinkColumn("Listen", display_text="\u25b6 Open")}
+                     if has_audio else None)
+        if has_audio:
+            pick = st.selectbox("Listen to a song from the playlist", range(len(path)),
+                                format_func=lambda i: f"{i + 1}. {t.name.values[i]}")
+            embed = f"https://open.spotify.com/embed/track/{t.spotify_id.values[pick]}"
+            if hasattr(st, "iframe"):
+                st.iframe(embed, height=152)
+            else:   # older Streamlit versions
+                components.html(f'<iframe src="{embed}" width="100%" height="152" frameborder="0" '
+                                'allow="encrypted-media" style="border-radius:12px"></iframe>', height=160)
+            st.caption("Plays through Spotify: a 30-second preview, or the full song if you are logged in to Spotify in this browser. "
+                       "The app itself stores no audio.")
         st.caption("Keep chance = 1 − predicted skip probability, given the previous song, the position, and your context.")
         st.bar_chart(pd.DataFrame({"Keep chance": 1 - keep}, index=[f"{i + 2}" for i in range(len(keep))]))
 
@@ -100,7 +118,7 @@ with tab2:
         "model_keep": "Kept (model)", "true_keep": "Kept (simulator)", "clusters": "Clusters", "step_dist": "Step distance"})
     st.dataframe(pe.style.format("{:.2f}"), width="stretch")
     st.caption("Out of 9 songs after the seed. Variety costs some keep chance: the full method trades a few kept songs "
-               "for more clusters. Replace the simulator with the replay test and a blind user test on real data.")
+               "for more clusters. On real skip logs, use the replay test and a blind user test instead of the simulator.")
 
 with tab3:
     st.markdown("""

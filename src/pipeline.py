@@ -43,8 +43,8 @@ def run(data_dir="data", out_dir="artifacts"):
     metrics = {"n_tracks": len(tracks), "n_plays": len(plays), "skip_rate": skip_rate, "best_model": best,
                "skip_model": skip_res, "k": space.k, "silhouette_by_k": space.silhouette_by_k,
                "cluster_sizes": space.sizes, "playlist_eval": pl, "seconds": round(time.time() - t0, 1)}
-    if hasattr(space, "ari_vs_synthetic_genre"):
-        metrics["ari_vs_synthetic_genre"] = space.ari_vs_synthetic_genre
+    if hasattr(space, "ari_vs_genre"):
+        metrics["ari_vs_genre"] = space.ari_vs_genre
     joblib.dump({"fb": fb, "model": model, "space": space}, f"{out_dir}/bundle.joblib")
     json.dump(metrics, open(f"{out_dir}/metrics.json", "w"), indent=2)
     return metrics

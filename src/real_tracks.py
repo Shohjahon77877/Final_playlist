@@ -24,5 +24,6 @@ def make_real_tracks(data_dir="data", n_tracks=8000, seed=0) -> pd.DataFrame:
     df["genre_id"] = pd.factorize(raw.playlist_subgenre)[0]       # used only by the skip simulator
     df["genre"] = raw.playlist_genre.values
     df["subgenre"] = raw.playlist_subgenre.values
+    df["spotify_id"] = raw.track_id.values                         # lets the app link to / embed the real song
     df["name"] = (raw.track_name.str.slice(0, 60) + " \u2014 " + raw.track_artist.str.slice(0, 40)).values
     return df
